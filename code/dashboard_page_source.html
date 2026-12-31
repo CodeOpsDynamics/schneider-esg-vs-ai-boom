@@ -1,0 +1,439 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sx{color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.5;display:grid;gap:var(--cds-gap-xl);font-variant-numeric:tabular-nums}
+.sx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.sx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;text-wrap:balance}
+.sx p{margin:0}
+.sx .by{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-bottom:12px}
+.sx .lede{max-width:72ch;font-size:calc(var(--cds-font-size-body) + 2px)}
+.sx .sub{color:var(--color-fg-muted);max-width:75ch;margin-top:4px}
+.sx .note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);max-width:85ch}
+.sx .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:14px;min-width:0;align-content:start}
+.sx .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-lg)}
+.sx .kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.sx .kpi .lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sx .kpi .big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(24px,3vw,34px);line-height:1.25;white-space:nowrap}
+.sx .kpi .ctx{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sx .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-lg)}
+.sx .split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--cds-gap-xl)}
+@container (max-width:820px){.sx .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sx .two,.sx .split{grid-template-columns:minmax(0,1fr)}}
+.sxwrap{container-type:inline-size}
+.sx .chart{position:relative;min-height:270px;min-width:0}
+.sx .chart svg{display:block;overflow:visible}
+.sx .chart text{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.sx .chart text.strong{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.sx .grid line{stroke:var(--cds-chart-grid)}
+.sx .zero{stroke:var(--cds-chart-axis)}
+.sx .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);width:max-content;max-width:230px;z-index:3;visibility:hidden}
+.sx .tip b{display:block;font-weight:var(--cds-font-weight-medium)}
+.sx .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sx .legend span{display:inline-flex;align-items:center;gap:6px}
+.sx .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.sx .legend i.dot{border-radius:50%;background:var(--color-fg)}
+.sx .yr{display:grid;gap:10px;align-content:start}
+.sx .yr dt{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sx .yr dd{margin:0 0 8px}
+.sx .yr dl{margin:0}
+.sx .corr{font-family:var(--font-anthropic-serif);font-size:28px;line-height:1.2}
+.sx .rate{display:inline-flex;gap:4px;vertical-align:middle}
+.sx .rate i{width:12px;height:12px;border-radius:50%;border:1px solid var(--color-fg-muted);display:inline-block}
+.sx .scroll{overflow-x:auto;min-width:0}
+.sx table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.sx th{text-align:left;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);padding:6px 12px 6px 0;border-bottom:1px solid var(--color-border-line);vertical-align:bottom}
+.sx td{padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top;min-width:70px}
+.sx td.wide{min-width:210px}
+.sx .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@container (max-width:560px){.sx .controls{grid-template-columns:minmax(0,1fr)}}
+.sx label{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sx input[type=range]{width:100%;accent-color:var(--color-fg)}
+.sx .btns{display:flex;flex-wrap:wrap;gap:8px}
+.sx .btn{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:transparent;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 12px;cursor:pointer}
+.sx .btn[aria-pressed=true]{border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.sx .btn:focus-visible,.sx select:focus-visible,.sx summary:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.sx summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.sx details>*+*{margin-top:12px}
+.sx .tgt{display:grid;gap:18px}
+.sx .bar{height:12px;border-radius:3px;background:var(--cds-chart-grid);position:relative;margin:6px 0}
+.sx .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.sx .bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--color-fg)}
+.sx .met{color:var(--color-ok)}.sx .miss{color:var(--color-bad)}
+
+.sx .panel{position:sticky;top:0;z-index:5;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px var(--cds-pad-lg);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+.sx .panel>div,.sx .tests>div{display:grid;gap:4px;min-width:0}
+.sx .panel>.btns{display:flex;gap:8px;align-items:center}
+.sx .panel .reset{border-style:dashed}
+.sx .tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+.sx select{max-width:100%}
+.sx .lab2{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sx .verdict{border-left:3px solid var(--color-fg);padding:2px 0 2px 12px;max-width:85ch}
+.sx .btn[aria-pressed=false].chip{text-decoration:line-through;color:var(--color-fg-muted)}
+@container (max-width:820px){.sx .panel{position:static}.sx .tests{grid-template-columns:minmax(0,1fr)}}
+@media print{.sx .panel{position:static}.sx .btns,.sx .controls input{display:none}}
+</style>
+
+<div class="sxwrap"><div class="sx">
+
+<header id="top">
+  <h1 id="title">Green strategy or AI boom?</h1>
+  <p class="by">What really drove Schneider Electric's revenue, 2015–2025. Himanshu Rai, IIM Ranchi EMBA 2025–27.</p>
+  <p class="lede" id="takeaway">From <span data-draw="p-from">—</span> to <span data-draw="p-to">—</span>, revenue changed by <b data-draw="t-rep" data-source="period" data-field="growth_published" data-row="0">—</b> as published and <b data-draw="t-org" data-source="period" data-field="growth_organic" data-row="0">—</b> organically, before currency, acquisitions and disposals. The question is how much of that ESG can explain. Change the years or the tests below and every result recalculates.</p>
+</header>
+
+<section class="panel" id="controls" aria-label="Controls for the whole dashboard">
+  <div><label for="from">From</label><select class="dash-select" id="from" data-draw="from" data-source="revenue" aria-label="From year"></select></div>
+  <div><label for="to">To</label><select class="dash-select" id="to" data-draw="to" data-source="revenue" aria-label="To year"></select></div>
+  <div class="btns" role="group" aria-label="Period presets">
+    <button class="btn per" type="button" data-from="2015" data-to="2025" aria-pressed="true">Full decade</button>
+    <button class="btn per" type="button" data-from="2015" data-to="2019" aria-pressed="false">Before Covid</button>
+    <button class="btn per" type="button" data-from="2020" data-to="2025" aria-pressed="false">Since Covid</button>
+    <button class="btn per" type="button" data-from="2022" data-to="2025" aria-pressed="false">AI boom years</button>
+    <button class="btn reset" type="button">Reset everything</button>
+  </div>
+</section>
+
+<section class="kpis" id="headline-figures">
+  <div class="kpi" id="kpi-revenue" data-embeddable><div class="lab">Revenue, <span data-draw="p-to">—</span></div><div class="big">€<span data-draw="k-rev" data-source="period" data-field="revenue_bn" data-row="0">—</span>bn</div><div class="ctx"><span data-draw="k-cagr" data-source="period" data-field="cagr_published" data-row="0">—</span> a year since <span data-draw="p-from">—</span></div></div>
+  <div class="kpi" id="kpi-organic" data-embeddable><div class="lab">Organic growth, <span data-draw="p-from">—</span> to <span data-draw="p-to">—</span></div><div class="big" data-draw="k-org" data-source="period" data-field="growth_organic" data-row="0">—</div><div class="ctx">against <span data-draw="k-rep" data-source="period" data-field="growth_published" data-row="0">—</span> as published</div></div>
+  <div class="kpi" id="kpi-impact" data-embeddable><div class="lab">Impact revenues, <span data-draw="p-to">—</span></div><div class="big" data-draw="k-imp" data-source="period" data-field="impact_share" data-row="0">—</div><div class="ctx">of revenue. First disclosed for 2019</div></div>
+  <div class="kpi" id="kpi-datacentres" data-embeddable><div class="lab">Data centres and networks, <span data-draw="p-to">—</span></div><div class="big" data-draw="k-dc" data-source="period" data-field="dc_share" data-row="0">—</div><div class="ctx">of orders. Found from 2022 onwards</div></div>
+</section>
+
+<section class="card" id="bridge" data-embeddable>
+  <div><h2 id="bridge-h">1. What made revenue move each year</h2>
+  <p class="sub">Each year's revenue growth, split into organic growth, acquisitions and disposals, and currency. Press a bar, or pick a year, to see what else explains it. Years outside the chosen period are faded.</p></div>
+  <div class="split">
+    <div>
+      <div class="legend"><span><i data-key="0"></i>Organic</span><span><i data-key="1"></i>Acquisitions and disposals</span><span><i data-key="2"></i>Currency</span><span><i class="dot"></i>Published growth</span></div>
+      <div class="chart" data-draw="bridge" data-source="revenue"></div>
+      <p class="note">The three parts compound, so they do not add exactly to the published figure.</p>
+    </div>
+    <div class="yr">
+      <label for="yearpick">Year</label>
+      <select class="dash-select" id="yearpick" data-draw="yearpick" data-source="evidence" aria-label="Year"></select>
+      <dl>
+        <dt>ESG milestone</dt><dd data-draw="y-mile" data-source="evidence" data-field="milestone">—</dd>
+        <dt>Rival explanations</dt><dd data-draw="y-rival" data-source="evidence" data-field="rival">—</dd>
+        <dt>Evidence that ESG drove it (0–3)</dt><dd data-draw="y-rate" data-source="evidence">—</dd>
+        <dt>Why</dt><dd data-draw="y-why" data-source="evidence" data-field="reasoning">—</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="trap" data-embeddable>
+  <div><h2 id="trap-h">2. Does growth follow ESG? Test it yourself</h2>
+  <p class="sub">Choose an ESG measure, how long it might take to work, and which years to include. "Impact revenues" are sales Schneider itself classes as bringing energy, climate or resource efficiency.</p></div>
+  <div class="tests">
+    <div><label for="measure">ESG measure</label><select class="dash-select par" id="measure" data-par="measure"><option value="impact">Impact revenue share</option><option value="takeback">Resources avoided via take-back</option><option value="co2">Customer CO2 saved and avoided</option></select></div>
+    <div><label for="lag">ESG takes effect after</label><select class="dash-select par" id="lag" data-par="lag"><option value="0">The same year</option><option value="1">One year</option><option value="2">Two years</option></select></div>
+    <div><label for="growth">Growth measure</label><select class="dash-select par" id="growth" data-par="growth"><option value="organic">Organic growth</option><option value="reported">Published growth</option></select></div>
+  </div>
+  <div><p class="lab2">Growth years in the test. Press one to leave it out: try 2020, the Covid year.</p><div class="btns" data-draw="chips" data-source="testpoints" role="group" aria-label="Growth years in the test"></div></div>
+  <div class="two">
+    <div><p>Fairer test: yearly change in ESG against growth. Correlation <span class="corr" data-draw="c-chg" data-source="teststats" data-field="r" data-where="kind=change">—</span></p><div class="chart" data-draw="sc-change" data-source="testpoints"></div></div>
+    <div><p>Tempting test: ESG level against revenue level. Correlation <span class="corr" data-draw="c-lev" data-source="teststats" data-field="r" data-where="kind=level">—</span></p><div class="chart" data-draw="sc-level" data-source="testpoints"></div></div>
+  </div>
+  <div class="verdict" id="verdict">
+    <p class="vd" data-v="few" hidden><b>Too few years to test.</b> The fairer test needs at least four years with data for this measure. Widen the period, shorten the delay or put years back.</p>
+    <p class="vd" data-v="none" hidden><b>No visible link.</b> In these years, growth was not reliably higher when the ESG measure improved more.</p>
+    <p class="vd" data-v="weakpos" hidden><b>A positive pattern, but not distinguishable from chance.</b> It is too weak for this few years.</p>
+    <p class="vd" data-v="weakneg" hidden><b>A negative pattern, but not distinguishable from chance.</b> It is too weak for this few years.</p>
+    <p class="vd" data-v="strongpos" hidden><b>A strong positive correlation.</b> It still does not show that ESG caused the growth: check the rival explanations for these years.</p>
+    <p class="vd" data-v="strongneg" hidden><b>A strong negative correlation.</b> It still does not show that ESG held growth back: check the rival explanations for these years.</p>
+    <p class="note">The fairer test uses <span data-draw="c-n" data-source="teststats" data-field="n" data-where="kind=change">—</span> years. With that many, a correlation must be beyond ±<span data-draw="c-crit" data-source="teststats" data-field="needed" data-where="kind=change">—</span> to pass the usual 5% test. The more combinations you try, the likelier it is that one passes by luck.</p>
+  </div>
+  <p class="note">The tempting test usually looks impressive because two things that both rise over time correlate almost automatically. Take-back data for 2022 was not found, so years that need it drop out.</p>
+</section>
+
+<div class="two">
+<section class="card" id="race" data-embeddable>
+  <div><h2 id="race-h">3. Sustainable share or data centres: which moved more?</h2>
+  <p class="sub">Impact revenues as a share of revenue, and data centres and networks as a share of orders.</p></div>
+  <div class="chart" data-draw="race" data-source="esg datacentres"></div>
+  <p class="note">The two overlap: an efficient cooling system for a data centre may count in both. Schneider does not disclose how much, so the shares must not be added. No data centre figure on this basis was found before 2022.</p>
+</section>
+<section class="card" id="peers" data-embeddable>
+  <div><h2 id="peers-h">4. Did Schneider outgrow its rivals?</h2>
+  <p class="sub">Index, <span data-draw="p-from">—</span> = 100. After 2020 Schneider's organic growth sped up by 9.3 points a year; the two rivals sped up by 8.8 on average. Across five year splits, rivals shared 62% to 95% of it.</p></div>
+  <div class="btns" role="group" aria-label="Rivals and growth basis"><button class="btn basis" type="button" data-basis="organic" aria-pressed="true">Organic</button><button class="btn basis" type="button" data-basis="published" aria-pressed="false">Published</button><button class="btn peer" type="button" data-peer="legrand" aria-pressed="true">Legrand</button><button class="btn peer" type="button" data-peer="eaton" aria-pressed="true">Eaton</button></div>
+  <div class="chart" data-draw="peers" data-source="peers"></div>
+  <p class="note">Organic removes acquisitions and currency (company filings; Eaton rounds to whole percentages). Published is revenue in each company's own currency; part of that history comes from secondary databases.</p>
+</section>
+</div>
+
+<div class="two">
+<section class="card" id="targets" data-embeddable>
+  <div><h2 id="targets-h">5. Progress towards the 2025 targets</h2>
+  <p class="sub">Schneider Sustainability Impact 2021–2025. Bars show the position in the last year of the chosen period; the line marks the 2025 target.</p></div>
+  <div class="tgt" data-draw="targets" data-source="targets esg"></div>
+</section>
+<section class="card" id="definition" data-embeddable>
+  <div><h2 id="definition-h">6. How green depends on who defines it</h2>
+  <p class="sub">Share of revenue counted as Impact revenues by Schneider, and as aligned with the EU Taxonomy, the official EU classification.</p></div>
+  <div class="legend"><span><i data-key="3"></i>Impact revenues</span><span><i data-key="5"></i>EU Taxonomy-aligned</span></div>
+  <div class="chart" data-draw="defn" data-source="esg"></div>
+  <p class="note">The two measure different things, so the gap is not proof of greenwashing. It does show why a self-defined metric needs an outside check.</p>
+</section>
+</div>
+
+<section class="card" id="scenario" data-embeddable>
+  <div><h2 id="scenario-h">7. What if the AI boom fades? Revenue to 2030</h2>
+  <p class="sub">A scenario, not a forecast. Set the yearly growth of each part of the business.</p></div>
+  <div class="btns" role="group" aria-label="Scenario presets">
+    <button class="btn" type="button" data-dc="0" data-rest="4.8" aria-pressed="false">Data centres stall</button>
+    <button class="btn" type="button" data-dc="10" data-rest="4.8" aria-pressed="true">Schneider's market view</button>
+    <button class="btn" type="button" data-dc="20" data-rest="4.8" aria-pressed="false">Boom continues</button>
+  </div>
+  <div class="controls">
+    <div><label for="g-dc">Data centres and networks: <b data-draw="v-dc">—</b> a year</label><input type="range" id="g-dc" class="g-dc" min="-10" max="25" step="1" value="10"></div>
+    <div><label for="g-rest">Rest of the business: <b data-draw="v-rest">—</b> a year</label><input type="range" id="g-rest" class="g-rest" min="-2" max="10" step="0.1" value="4.8"></div>
+  </div>
+  <p>Revenue would reach <b data-draw="s-rev">—</b> in 2030, <b data-draw="s-cagr">—</b> a year from 2025, with data centres at <b data-draw="s-share">—</b> of the total.</p>
+  <div class="legend"><span><i data-key="4"></i>Data centres and networks</span><span><i data-key="0"></i>Rest of the business</span></div>
+  <div class="chart" data-draw="scen" data-source="revenue datacentres scenario"></div>
+  <p class="note">The middle setting uses the market growth Schneider published with its 2025 results: above 10% for data centres, taken as 10%, and the midpoints of its ranges for other markets, weighted by orders. The stall and boom rates are my own assumptions. Orders shares are applied to revenue as a proxy. Excludes acquisitions, currency and any overlap with sustainability demand.</p>
+</section>
+
+<section class="card" id="evidence">
+  <details><summary>Evidence ratings for the chosen years</summary>
+    <p class="note">0 = no visible link. 1 = same time only. 2 = plausible mechanism, not isolated. 3 = isolated causal evidence. These are judgements, and no year reaches 3.</p>
+    <div class="scroll"><table data-source="evidence" data-row-key="year"><thead><tr><th data-field="year">Year</th><th data-field="rating">Rating</th><th data-field="type">Main rival</th><th data-field="rival">Rival explanations</th><th data-field="reasoning">Reasoning</th><th data-field="source">Source</th></tr></thead><tbody data-draw="ev-rows"></tbody></table></div>
+  </details>
+  <details><summary>Source list</summary>
+    <div class="scroll"><table data-source="sources" data-row-key="id"><thead><tr><th data-field="id">ID</th><th data-field="document">Document</th><th data-field="used_for">Used for</th><th data-field="type">Type</th></tr></thead><tbody data-draw="src-rows"></tbody></table></div>
+  </details>
+</section>
+</div></div>
+
+<script>
+(() => {
+const C = i => dash.colors[i % dash.colors.length];
+document.querySelectorAll('.sx [data-key]').forEach(e => { e.style.background = C(+e.dataset.key); });
+const ok = (...ids) => ids.every(i => dash.data(i).status === 'ok');
+const rows = id => dash.data(id).data;
+const pct = (v, d = 1) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+const sgn = (v, d = 1) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d) + '%';
+const bn = v => '€' + (v / 1000).toFixed(1) + 'bn';
+
+const P = () => dash.params();
+dash.calc('period', {title: 'Results for the chosen period', description: 'Growth from the first to the last chosen year, and the ESG and data centre shares in the last.',
+  inputs: ['revenue', 'esg', 'datacentres'],
+  fn: (revenue, esg, datacentres) => {
+    const {from, to} = dash.params(), at = (t, y) => t.find(r => r.year === String(y)), r1 = x => Math.round(x * 10) / 10;
+    const a = at(revenue, from), b = at(revenue, to); if (!a || !b) return [];
+    const years = Number(to) - Number(from), dc = at(datacentres, to), e = at(esg, to);
+    return [{from, to, revenue_bn: r1(b.revenue / 1000), growth_published: r1((b.revenue / a.revenue - 1) * 100), growth_organic: r1((b.organic_index / a.organic_index - 1) * 100),
+      cagr_published: r1(((b.revenue / a.revenue) ** (1 / years) - 1) * 100), impact_share: e ? e.impact_share : null, dc_share: dc ? dc.dc_share : null}];
+  }});
+dash.calc('testpoints', {title: 'Points in the ESG test', description: 'One row per growth year in the chosen period: the ESG measure (its yearly change, or its level) and growth or revenue after the chosen delay.',
+  inputs: ['revenue', 'esg'],
+  fn: (revenue, esg) => {
+    const {from, to, measure, lag, growth, skip} = dash.params(), key = {impact: 'impact_share', takeback: 'takeback_t', co2: 'co2_mt'}[measure];
+    const out = String(skip || '').split(','), level = y => { const r = esg.find(e => e.year === String(y)); return r ? r[key] : null; }, rows = [];
+    revenue.forEach(r => { const y = Number(r.year), e = y - Number(lag); if (y < Number(from) || y > Number(to)) return;
+      const now = level(e), before = level(e - 1); if (now == null || before == null) return;
+      const used = !out.includes(r.year);
+      rows.push({kind: 'change', growth_year: r.year, esg_year: String(e), esg: Math.round((now - before) * 100) / 100, result: r[growth], used});
+      rows.push({kind: 'level', growth_year: r.year, esg_year: String(e), esg: now, result: r.revenue, used}); });
+    return rows;
+  }});
+dash.calc('teststats', {title: 'Correlation results', description: 'Pearson correlation for each test, the number of years, and the size needed to pass a two-sided 5% test.',
+  inputs: ['testpoints'],
+  fn: (testpoints) => {
+    const needed = {3: .997, 4: .950, 5: .878, 6: .811, 7: .754, 8: .707, 9: .666, 10: .632, 11: .602};
+    return ['change', 'level'].map(kind => { const p = (testpoints || []).filter(r => r.kind === kind && r.used), n = p.length;
+      const mean = k => p.reduce((s, r) => s + r[k], 0) / n, a = mean('esg'), b = mean('result'), sum = f => p.reduce((s, r) => s + f(r), 0);
+      const sx = sum(r => (r.esg - a) ** 2), sy = sum(r => (r.result - b) ** 2);
+      return {kind, n, r: n >= 4 && sx > 0 && sy > 0 ? Math.round(sum(r => (r.esg - a) * (r.result - b)) / Math.sqrt(sx * sy) * 100) / 100 : null, needed: needed[n] ?? null}; });
+  }});
+
+const word = (name, id, get) => dash.draw(name, el => { const d = dash.data(id); el.textContent = d.status === 'ok' && d.data.length ? get(d.data) : '—'; });
+const yr = (t, y) => t.find(r => r.year === y);
+const cs = v => v == null ? '—' : (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2);
+const nd = (v, f) => v == null ? '—' : f(v);
+dash.draw('p-from', el => { el.textContent = P().from; }); dash.draw('p-to', el => { el.textContent = P().to; });
+word('t-rep', 'period', t => sgn(t[0].growth_published)); word('t-org', 'period', t => sgn(t[0].growth_organic));
+word('k-rev', 'period', t => t[0].revenue_bn.toFixed(1)); word('k-cagr', 'period', t => sgn(t[0].cagr_published));
+word('k-org', 'period', t => sgn(t[0].growth_organic)); word('k-rep', 'period', t => sgn(t[0].growth_published));
+word('k-imp', 'period', t => nd(t[0].impact_share, v => pct(v, 0))); word('k-dc', 'period', t => nd(t[0].dc_share, v => pct(v, 0)));
+const stat = (t, k) => t.find(r => r.kind === k);
+word('c-chg', 'teststats', t => cs(stat(t, 'change').r)); word('c-lev', 'teststats', t => cs(stat(t, 'level').r));
+word('c-n', 'teststats', t => String(stat(t, 'change').n)); word('c-crit', 'teststats', t => nd(stat(t, 'change').needed, v => v.toFixed(2)));
+
+/* controls */
+const years = () => ok('revenue') ? rows('revenue').map(r => r.year) : [];
+dash.draw('from', el => { el.replaceChildren(...years().slice(0, -1).map(y => new Option(y, y))); el.value = P().from; el.onchange = () => { const f = el.value; dash.setParams({from: f, to: +P().to > +f ? P().to : String(+f + 1)}); }; });
+dash.draw('to', el => { el.replaceChildren(...years().slice(1).map(y => new Option(y, y))); el.value = P().to; el.onchange = () => { const t = el.value; dash.setParams({to: t, from: +P().from < +t ? P().from : String(+t - 1)}); }; });
+const all = (q, f) => document.querySelectorAll('.sx ' + q).forEach(f);
+all('.reset', b => b.addEventListener('click', () => { dash.resetParams(); all('.g-dc', e => { e.value = 10; }); all('.g-rest', e => { e.value = 4.8; }); redo(); pick('2020'); }));
+all('.per', b => b.addEventListener('click', () => dash.setParams({from: b.dataset.from, to: b.dataset.to})));
+all('.par', e => e.addEventListener('change', () => dash.setParams({[e.dataset.par]: e.value})));
+const shownPeers = () => String(P().peers || '').split(',').filter(Boolean);
+all('.basis', b => b.addEventListener('click', () => dash.setParams({basis: b.dataset.basis})));
+all('.peer', b => b.addEventListener('click', () => { const k = b.dataset.peer, c = shownPeers(); dash.setParams({peers: (c.includes(k) ? c.filter(x => x !== k) : c.concat(k)).join(',')}); }));
+const skipped = () => String(P().skip || '').split(',').filter(Boolean);
+const toggleYear = y => { const c = skipped(); dash.setParams({skip: (c.includes(y) ? c.filter(x => x !== y) : c.concat(y)).join(',')}); };
+dash.draw('chips', el => { const t = ok('testpoints') ? rows('testpoints').filter(r => r.kind === 'change') : [], had = document.activeElement && el.contains(document.activeElement) ? document.activeElement.textContent : null;
+  el.replaceChildren(...t.map(r => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn chip'; b.textContent = r.growth_year; b.setAttribute('aria-pressed', String(r.used)); b.onclick = () => toggleYear(r.growth_year); return b; }));
+  if (!t.length) el.textContent = 'No year in this period has data for this measure.';
+  if (had) [...el.children].filter(b => b.textContent === had).forEach(b => b.focus()); });
+dash.onData(() => {
+  all('.per', b => b.setAttribute('aria-pressed', String(b.dataset.from === P().from && b.dataset.to === P().to)));
+  all('.par', e => { e.value = String(P()[e.dataset.par]); });
+  all('.basis', b => b.setAttribute('aria-pressed', String((P().basis || 'organic') === b.dataset.basis)));
+  all('.peer', b => b.setAttribute('aria-pressed', String(shownPeers().includes(b.dataset.peer))));
+  let v = ''; if (ok('teststats')) { const c = stat(rows('teststats'), 'change'); v = c.r == null ? 'few' : Math.abs(c.r) < .3 ? 'none' : Math.abs(c.r) > c.needed ? (c.r > 0 ? 'strongpos' : 'strongneg') : c.r > 0 ? 'weakpos' : 'weakneg'; }
+  all('.vd', e => { e.hidden = e.dataset.v !== v; });
+});
+
+function frame(el, ids, label, m, H = 270) {
+  el.replaceChildren();
+  if (!ok(...ids)) { el.textContent = ids.some(i => dash.data(i).status === 'error') ? 'This chart could not load its data.' : '—'; return null; }
+  const W = Math.max(el.clientWidth, 220), w = W - m.l - m.r, h = H - m.t - m.b;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+  const tip = d3.select(el).append('div').attr('class', 'tip');
+  const show = (ev, head, lines) => {
+    tip.selectAll('*').remove(); tip.append('b').text(head); lines.forEach(l => tip.append('div').text(l));
+    const [x, y] = d3.pointer(ev, el), n = tip.node(), tw = n.offsetWidth, th = n.offsetHeight;
+    tip.style('left', Math.max(0, Math.min(W - tw, x + 12 + tw > W ? x - tw - 12 : x + 12)) + 'px').style('top', Math.max(0, Math.min(H - th, y - th - 10)) + 'px').style('visibility', 'visible');
+  };
+  const hide = () => tip.style('visibility', 'hidden');
+  return {g, w, h, W, H, show, hide};
+}
+function yAxis(f, y, fmt, n = 5) {
+  const t = y.ticks(n), G = f.g.append('g').attr('class', 'grid');
+  t.forEach(v => { G.append('line').attr('x1', 0).attr('x2', f.w).attr('y1', y(v)).attr('y2', y(v)); G.append('text').attr('x', -8).attr('y', y(v)).attr('dy', '.32em').attr('text-anchor', 'end').text(fmt(v)); });
+}
+const shortY = (f, step) => y => step >= 34 ? y : '’' + y.slice(2);
+
+/* 1 bridge */
+let picked = '2020';
+const pick = y => { picked = y; ['bridge', 'yearpick', 'y-mile', 'y-rival', 'y-rate', 'y-why'].forEach(n => dash.draw(n)); };
+dash.draw('bridge', el => {
+  const f = frame(el, ['revenue'], 'Stacked bars of organic growth, acquisitions and currency by year, with published growth as a dot', {l: 44, r: 6, t: 12, b: 28}, 310); if (!f) return;
+  const t = rows('revenue'), keys = ['organic', 'scope', 'currency'];
+  const x = d3.scaleBand(t.map(r => r.year), [0, f.w]).padding(.28);
+  const y = d3.scaleLinear([d3.min(t, r => Math.min(r.reported, d3.sum(keys, k => Math.min(0, r[k])))) - 1, d3.max(t, r => Math.max(r.reported, d3.sum(keys, k => Math.max(0, r[k])))) + 1.5], [f.h, 0]).nice();
+  yAxis(f, y, v => pct(v, 0));
+  f.g.append('rect').attr('x', x(picked) - x.step() * .14).attr('width', x.step()).attr('y', 0).attr('height', f.h).style('fill', 'var(--cds-chart-grid)').style('opacity', .55);
+  t.forEach(r => { const inR = +r.year >= +P().from && +r.year <= +P().to; let up = 0, dn = 0; keys.forEach((k, i) => { const v = r[k]; if (!v) return; const a = v > 0 ? up : dn, b = a + v; if (v > 0) up = b; else dn = b;
+      f.g.append('rect').attr('x', x(r.year)).attr('width', x.bandwidth()).attr('y', y(Math.max(a, b))).attr('height', Math.max(1, Math.abs(y(a) - y(b)) - 1)).style('fill', C(i)).style('opacity', inR ? 1 : .22); });
+    f.g.append('circle').attr('cx', x(r.year) + x.bandwidth() / 2).attr('cy', y(r.reported)).attr('r', 4.5).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('opacity', inR ? 1 : .3);
+    f.g.append('text').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', f.h + 20).attr('text-anchor', 'middle').attr('class', r.year === picked ? 'strong' : null).text(shortY(f, x.step())(r.year));
+    f.g.append('rect').attr('x', x(r.year) - x.step() * .14).attr('width', x.step()).attr('height', f.h + 26).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointermove', ev => f.show(ev, r.year + ': ' + bn(r.revenue), ['Published ' + sgn(r.reported), 'Organic ' + sgn(r.organic), 'Acquisitions, disposals ' + sgn(r.scope), 'Currency ' + sgn(r.currency)])).on('pointerleave', f.hide).on('click', () => pick(r.year)); });
+  f.g.append('line').attr('class', 'zero').attr('x2', f.w).attr('y1', y(0)).attr('y2', y(0));
+});
+dash.draw('yearpick', el => { el.replaceChildren(...(ok('evidence') ? rows('evidence') : []).map(r => new Option(r.year, r.year))); el.value = picked; el.onchange = () => pick(el.value); });
+word('y-mile', 'evidence', t => yr(t, picked).milestone); word('y-rival', 'evidence', t => yr(t, picked).rival); word('y-why', 'evidence', t => yr(t, picked).reasoning);
+const dots = (el, n) => { const s = document.createElement('span'); s.className = 'rate'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', n + ' out of 3');
+  for (let i = 0; i < 3; i++) { const d = document.createElement('i'); if (i < n) d.style.background = 'var(--color-fg)'; s.append(d); } el.replaceChildren(s, document.createTextNode(' ' + n)); };
+dash.draw('y-rate', el => { if (!ok('evidence')) { el.textContent = '—'; return; } dots(el, yr(rows('evidence'), picked).rating); });
+
+/* 2 scatters */
+const MS = {impact: ['Impact revenue share', 'Change in Impact share, points', v => pct(v, 0), v => String(v)], takeback: ['Take-back since 2017, thousand tonnes', 'Added in the year, thousand tonnes', v => d3.format(',')(Math.round(v / 1000)), v => d3.format(',')(Math.round(v / 1000))], co2: ['Customer CO2 since 2018, Mt', 'Added in the year, Mt', v => String(v), v => String(v)]};
+function scatter(name, kind) {
+  dash.draw(name, el => {
+    const f = frame(el, ['testpoints'], 'Scatter of the chosen ESG measure against ' + (kind === 'level' ? 'revenue' : 'growth'), {l: 52, r: 22, t: 26, b: 46}, 290); if (!f) return;
+    const p = rows('testpoints').filter(r => r.kind === kind).map(r => ({...r, x: r.esg, y: r.result})), M = MS[P().measure], lev = kind === 'level';
+    if (!p.length) { el.textContent = 'No year in this period has data for this measure.'; return; }
+    const xl = lev ? M[0] : M[1], xf = lev ? M[2] : M[3], yl = lev ? 'Revenue' : P().growth === 'organic' ? 'Organic growth' : 'Published growth', yf = lev ? bn : v => pct(v, 1);
+    const e = d3.extent(p, d => d.x), s = (e[1] - e[0]) * .12 || Math.abs(e[0]) * .1 || 1, q = d3.extent(p, d => d.y), qs = (q[1] - q[0]) * .06 || 1;
+    const x = d3.scaleLinear([e[0] - s, e[1] + s], [0, f.w]), y = d3.scaleLinear([q[0] - qs, q[1] + qs], [f.h, 0]).nice();
+    yAxis(f, y, lev ? v => '€' + d3.format('~r')(v / 1000) + 'bn' : v => pct(v, d3.max(q) - d3.min(q) < 5 ? 1 : 0));
+    x.ticks(f.w < 300 ? 4 : 5).filter(v => P().measure !== 'impact' || Number.isInteger(v)).forEach(v => f.g.append('text').attr('x', x(v)).attr('y', f.h + 18).attr('text-anchor', 'middle').text((!lev && P().measure === 'impact' && v > 0 ? '+' : '') + xf(v).replace('-', '−')));
+    f.g.append('text').attr('x', f.w / 2).attr('y', f.h + 38).attr('text-anchor', 'middle').text(xl);
+    f.g.append('text').attr('x', -44).attr('y', -12).text(yl);
+    const u = p.filter(d => d.used), mx = d3.mean(u, d => d.x), my = d3.mean(u, d => d.y), sx = d3.sum(u, d => (d.x - mx) ** 2);
+    if (u.length >= 4 && sx) { const b = d3.sum(u, d => (d.x - mx) * (d.y - my)) / sx, z = d3.extent(u, d => d.x);
+      f.g.append('line').attr('x1', x(z[0])).attr('x2', x(z[1])).attr('y1', y(my + b * (z[0] - mx))).attr('y2', y(my + b * (z[1] - mx))).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4').style('stroke-width', 1.5); }
+    p.forEach(d => { f.g.append('circle').attr('cx', x(d.x)).attr('cy', y(d.y)).attr('r', 6).style('fill', d.used ? C(3) : 'var(--color-panel)').style('stroke', d.used ? 'var(--color-panel)' : 'var(--color-fg-muted)').style('stroke-width', 1.5);
+      const near = p.some(o => o !== d && Math.abs(x(o.x) - x(d.x)) < 40 && y(o.y) > y(d.y) - 24 && y(o.y) < y(d.y)), right = x(d.x) > f.w - 40, crowd = !right && p.some(o => o !== d && x(o.x) > x(d.x) && x(o.x) - x(d.x) < 78 && Math.abs(y(o.y) - y(d.y)) < 16);
+      f.g.append('text').attr('class', d.used ? 'strong' : null).attr('x', x(d.x) + (crowd ? 0 : right ? -10 : 10)).attr('text-anchor', crowd ? 'middle' : right ? 'end' : 'start').attr('y', y(d.y) + (crowd ? 20 : near ? 14 : -4)).text(d.growth_year);
+      f.g.append('circle').attr('cx', x(d.x)).attr('cy', y(d.y)).attr('r', 16).style('fill', 'transparent').style('cursor', 'pointer').on('click', () => toggleYear(d.growth_year)).on('pointermove', ev => f.show(ev, 'Growth year ' + d.growth_year, ['ESG year ' + d.esg_year, xl + ': ' + xf(d.x), yl + ': ' + yf(d.y), d.used ? 'Press to leave out' : 'Left out. Press to put back'])).on('pointerleave', f.hide); });
+  });
+}
+scatter('sc-change', 'change'); scatter('sc-level', 'level');
+
+/* lines helper */
+function lines(f, series, years, dom, fmt, unit) {
+  const x = d3.scalePoint(years, [0, f.w]).padding(.1), y = d3.scaleLinear(dom, [f.h, 0]).nice(); yAxis(f, y, fmt);
+  const every = Math.ceil(years.length * 40 / f.w);
+  years.forEach((v, i) => { if ((years.length - 1 - i) % every === 0) f.g.append('text').attr('x', x(v)).attr('y', f.h + 20).attr('text-anchor', 'middle').text(v); });
+  series = series.map(s => ({...s, pts: s.pts.filter(q => years.includes(q.year))}));
+  const ends = series.filter(s => s.pts.some(q => q.v != null)).map(s => { const p = s.pts.filter(q => q.v != null); f.g.append('path').datum(p).attr('fill', 'none').style('stroke', s.c).style('stroke-width', 2.5).attr('d', d3.line(q => x(q.year), q => y(q.v)));
+    p.forEach(q => f.g.append('circle').attr('cx', x(q.year)).attr('cy', y(q.v)).attr('r', 3.2).style('fill', s.c)); const z = p[p.length - 1]; return {s, z, y: y(z.v)}; }).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 32) e.y = ends[i - 1].y + 32; const T = f.g.append('text').attr('x', x(e.z.year) + 10).attr('y', e.y - 2);
+    T.append('tspan').attr('class', 'strong').style('fill', 'var(--color-fg)').text(e.s.n); T.append('tspan').attr('x', x(e.z.year) + 10).attr('dy', 14).text(unit(e.z.v)); });
+  const step = years.length > 1 ? x.step() : f.w;
+  years.forEach(v => f.g.append('rect').attr('x', x(v) - step / 2).attr('width', step).attr('height', f.h).style('fill', 'transparent')
+    .on('pointermove', ev => f.show(ev, v, series.map(s => { const q = s.pts.find(a => a.year === v); return s.n + ': ' + (q && q.v != null ? unit(q.v) : 'not disclosed'); }))).on('pointerleave', f.hide));
+}
+dash.draw('race', el => { const f = frame(el, ['esg', 'datacentres'], 'Lines: Impact revenue share 2019 to 2025 and data centre share of orders 2022 to 2025', {l: 42, r: 98, t: 12, b: 30}); if (!f) return;
+  const ys = rows('esg').map(r => r.year).filter(y => +y >= 2019 && +y >= +P().from && +y <= +P().to);
+  if (!ys.length) { el.textContent = 'Neither share was disclosed on this basis before 2019. Choose a later end year.'; return; }
+  lines(f, [{n: 'Impact share', c: C(3), pts: rows('esg').map(r => ({year: r.year, v: r.impact_share}))}, {n: 'Data centres', c: C(4), pts: rows('datacentres').map(r => ({year: r.year, v: r.dc_share}))}], ys, [0, 80], v => pct(v, 0), v => pct(v, 0)); });
+dash.draw('peers', el => { const f = frame(el, ['peers'], 'Revenue index lines for Schneider, Legrand and Eaton, 2015 to 2025', {l: 36, r: 84, t: 12, b: 30}); if (!f) return;
+  const all3 = rows('peers'), t = all3.filter(r => +r.year >= +P().from && +r.year <= +P().to), b = t[0]; if (!b) return;
+  const bx = (P().basis || 'organic') === 'organic' ? '_o' : '';
+  const S = [['Schneider', 'schneider', 0], ['Legrand', 'legrand', 1], ['Eaton', 'eaton', 2]].filter(a => a[1] === 'schneider' || shownPeers().includes(a[1])).map(([n, k, c]) => ({n, c: C(c), pts: t.map(r => ({year: r.year, v: r[k + bx] / b[k + bx] * 100}))}));
+  const e = d3.extent(S.flatMap(q => q.pts.map(z => z.v))); lines(f, S, t.map(r => r.year), [Math.min(95, e[0]), Math.max(105, e[1])], v => v, v => String(Math.round(v))); });
+
+/* 5 targets */
+dash.draw('targets', el => { el.replaceChildren(); if (!ok('targets')) { el.textContent = '—'; return; }
+  const n = v => v >= 1000 ? d3.format(',')(v) : String(v);
+  if (+P().to < 2020) { el.textContent = 'This programme ran from 2021 to 2025. Choose a later end year.'; return; }
+  const E = yr(rows('esg'), P().to), K = ['impact_share', 'takeback_t', 'co2_mt'];
+  rows('targets').forEach((r, i) => { const v = E[K[i]], max = Math.max(r.result, r.target) * 1.06, met = v >= r.target, end = P().to === '2025', d = d3.select(el).append('div');
+    const h = d.append('div'); h.append('b').text(r.metric); h.append('span').attr('class', v == null ? 'note' : met ? 'met' : end ? 'miss' : 'note').text(v == null ? '  Not found for ' + P().to : met ? '  Target met' : end ? '  Target missed' : '  Not there yet');
+    const b = d.append('div').attr('class', 'bar').attr('role', 'img').attr('aria-label', `${r.metric}: ${v == null ? 'no figure' : n(v)} against ${n(r.target)}`); if (v != null) b.append('i').style('width', v / max * 100 + '%').style('background', met ? 'var(--color-ok)' : end ? 'var(--color-bad)' : C(3)); b.append('b').style('left', r.target / max * 100 + '%');
+    const c = d.append('div').attr('class', 'note'), m = (k, t) => c.append('span').attr('data-source', 'targets').attr('data-field', k).attr('data-row', i).text(t);
+    if (v != null) { c.append('span').text(P().to + ': '); c.append('span').attr('data-source', 'esg').attr('data-field', K[i]).attr('data-where', 'year=' + P().to).text(n(v)); c.append('span').text(', '); }
+    c.append('span').text('target '); m('target', n(r.target)); c.append('span').text(', starting point '); m('baseline', n(r.baseline)); c.append('span').text(' (' + r.unit + ')'); }); });
+
+/* 6 definitions */
+dash.draw('defn', el => { const f = frame(el, ['esg'], 'Bars comparing Impact revenue share and EU Taxonomy aligned share, 2024 and 2025', {l: 42, r: 6, t: 24, b: 30}); if (!f) return;
+  const t = rows('esg').filter(r => r.taxonomy_share != null && +r.year >= +P().from && +r.year <= +P().to); if (!t.length) { el.textContent = 'Both figures are held for 2024 and 2025 only. Choose a later end year.'; return; }
+  const x = d3.scaleBand(t.map(r => r.year), [0, f.w]).padding(.25), z = d3.scaleBand(['impact_share', 'taxonomy_share'], [0, x.bandwidth()]).padding(.08), y = d3.scaleLinear([0, 80], [f.h, 0]);
+  yAxis(f, y, v => pct(v, 0), 4);
+  const nm = {impact_share: 'Impact', taxonomy_share: 'EU Taxonomy'};
+  t.forEach(r => { Object.keys(nm).forEach((k, i) => { const g = f.g.append('g').on('pointermove', ev => f.show(ev, r.year, [nm[k] + ': ' + pct(r[k], i)])).on('pointerleave', f.hide), X = x(r.year) + z(k);
+      g.append('rect').attr('x', X).attr('width', z.bandwidth()).attr('y', y(r[k])).attr('height', f.h - y(r[k])).attr('rx', 2).style('fill', i ? C(5) : C(3));
+      g.append('text').attr('class', 'strong').attr('x', X + z.bandwidth() / 2).attr('y', y(r[k]) - 6).attr('text-anchor', 'middle').text((z.bandwidth() > 90 ? nm[k] + ' ' : '') + pct(r[k], 0)); });
+    f.g.append('text').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', f.h + 20).attr('text-anchor', 'middle').text(r.year); }); });
+
+/* 7 scenario */
+const val = (c, d) => { const e = document.querySelector('.sx .' + c); return e ? +e.value : d; };
+const model = () => { const R = rows('revenue'), D = rows('datacentres'), gd = val('g-dc', 10) / 100, gr = val('g-rest', 4.8) / 100;
+  const past = D.map(r => { const v = yr(R, r.year).revenue; return {year: r.year, dc: v * r.dc_share / 100, rest: v * (1 - r.dc_share / 100), past: true}; }), b = past[past.length - 1];
+  return past.concat(d3.range(1, 6).map(i => ({year: String(+b.year + i), dc: b.dc * (1 + gd) ** i, rest: b.rest * (1 + gr) ** i}))); };
+const sw = (n, fn) => dash.draw(n, el => { el.textContent = ok('revenue', 'datacentres') ? fn(model()) : '—'; });
+const last = m => m[m.length - 1], tot = r => r.dc + r.rest;
+dash.draw('v-dc', el => { el.textContent = sgn(val('g-dc', 10), 0); }); dash.draw('v-rest', el => { el.textContent = sgn(val('g-rest', 4.8)); });
+sw('s-rev', m => bn(tot(last(m)))); sw('s-share', m => pct(last(m).dc / tot(last(m)) * 100, 0));
+sw('s-cagr', m => { const b = m.filter(r => r.past).pop(); return sgn(((tot(last(m)) / tot(b)) ** (1 / 5) - 1) * 100); });
+dash.draw('scen', el => { const f = frame(el, ['revenue', 'datacentres', 'scenario'], 'Stacked bars of data centre and other revenue, 2022 to 2025 actual and 2026 to 2030 scenario', {l: 48, r: 6, t: 24, b: 44}, 310); if (!f) return;
+  const m = model(), x = d3.scaleBand(m.map(r => r.year), [0, f.w]).padding(.25), y = d3.scaleLinear([0, Math.max(60000, d3.max(m, tot))], [f.h, 0]).nice();
+  yAxis(f, y, v => '€' + v / 1000 + 'bn');
+  m.forEach(r => { const g = f.g.append('g').style('opacity', r.past ? 1 : .72).on('pointermove', ev => f.show(ev, r.year + (r.past ? '' : ' scenario'), ['Total ' + bn(tot(r)), 'Data centres (proxy) ' + bn(r.dc), 'Rest ' + bn(r.rest)])).on('pointerleave', f.hide);
+    g.append('rect').attr('x', x(r.year)).attr('width', x.bandwidth()).attr('y', y(r.rest)).attr('height', f.h - y(r.rest)).style('fill', C(0));
+    g.append('rect').attr('x', x(r.year)).attr('width', x.bandwidth()).attr('y', y(tot(r))).attr('height', Math.max(0, y(r.rest) - y(tot(r)) - 1)).style('fill', C(4));
+    g.append('text').attr('class', 'strong').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', y(tot(r)) - 6).attr('text-anchor', 'middle').text((tot(r) / 1000).toFixed(x.step() > 44 ? 1 : 0));
+    f.g.append('text').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', f.h + 18).attr('text-anchor', 'middle').text(shortY(f, x.step())(r.year)); });
+  const s = m.find(r => !r.past), X = x(s.year) - x.step() * .125;
+  f.g.append('line').attr('x1', X).attr('x2', X).attr('y1', -8).attr('y2', f.h + 24).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  f.g.append('text').attr('x', X - 6).attr('y', f.h + 38).attr('text-anchor', 'end').text('Published'); f.g.append('text').attr('x', X + 6).attr('y', f.h + 38).text('Scenario'); });
+const redo = () => { ['v-dc', 'v-rest', 's-rev', 's-share', 's-cagr', 'scen'].forEach(n => dash.draw(n));
+  document.querySelectorAll('.sx .btn[data-dc]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.dc === val('g-dc') && +b.dataset.rest === val('g-rest')))); };
+document.querySelectorAll('.sx .g-dc, .sx .g-rest').forEach(e => e.addEventListener('input', redo));
+document.querySelectorAll('.sx .btn[data-dc]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.sx .g-dc').forEach(e => { e.value = b.dataset.dc; }); document.querySelectorAll('.sx .g-rest').forEach(e => { e.value = b.dataset.rest; }); redo(); }));
+
+/* tables */
+const cells = (tr, r, ks, wide) => ks.forEach(k => { const td = document.createElement('td'); if (wide.includes(k)) td.className = 'wide'; td.textContent = r[k] ?? ''; tr.append(td); });
+dash.draw('ev-rows', el => el.replaceChildren(...(ok('evidence') ? rows('evidence') : []).filter(r => +r.year >= +P().from && +r.year <= +P().to).map(r => { const tr = document.createElement('tr'); cells(tr, r, ['year', 'rating', 'type', 'rival', 'reasoning', 'source'], ['rival', 'reasoning']); return tr; })));
+dash.draw('src-rows', el => el.replaceChildren(...(ok('sources') ? rows('sources') : []).map(r => { const tr = document.createElement('tr'); cells(tr, r, ['id', 'document', 'used_for', 'type'], ['document', 'used_for']);
+  if (/^https?:\/\//.test(r.link)) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.document; tr.children[1].replaceChildren(a); } return tr; })));
+})();
+</script>

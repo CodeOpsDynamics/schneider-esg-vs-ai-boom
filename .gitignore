@@ -1,0 +1,8 @@
+__pycache__/
+.DS_Store
+~$*
+code/grid.json
+code/rival.json
+# kept private
+*With_Notes*
+*Video_Script*
