@@ -124,7 +124,7 @@ def box(a, x, y, w, h, t, c="#F1F0EA", ec="#777", fs=8, fw="normal"):
     a.add_patch(matplotlib.patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.004,rounding_size=0.015", fc=c, ec=ec, lw=.8, clip_on=False)); a.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs, fontweight=fw)
 def arr(a, p1, p2, c="#555", ls="-"): a.annotate("", p2, p1, arrowprops=dict(arrowstyle="-|>", color=c, lw=1, ls=ls, shrinkA=1, shrinkB=1))
 f, a = plt.subplots(figsize=(6.5, 1.0)); a.axis("off"); a.set_xlim(0, 1); a.set_ylim(0, 1)   # method flow
-T = ["Collect\n59 sources\n(AI search)", "Reconcile\ngrowth parts\n(Excel)", "Test\n18 versions\n(Python)", "Challenge\nrivals, peers,\n2026 check", "Judge\nrate evidence\n0\u20133", "Show\ninteractive\ndashboard"]
+T = ["Collect\n62 sources\n(AI search)", "Reconcile\ngrowth parts\n(Excel)", "Test\n18 versions\n(Python)", "Challenge\nrivals, peers,\n2026 check", "Judge\nrate evidence\n0\u20133", "Show\ninteractive\ndashboard"]
 for i, t in enumerate(T):
     x = i * .1705; box(a, x, .12, .142, .76, t, "#E3EEE8" if i in (1, 3, 4) else "#F1F0EA", fs=7.9)
     if i < 5: arr(a, (x + .145, .5), (x + .169, .5))

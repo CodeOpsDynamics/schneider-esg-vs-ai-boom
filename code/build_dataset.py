@@ -263,11 +263,14 @@ so=[
 ('Eaton FY2021 results, Form 8-K','Eaton organic growth 2021','Primary','https://www.sec.gov/Archives/edgar/data/1551182/000115752322000149/a52574065ex99.htm'),
 ('Eaton FY2022 results, Form 8-K','Eaton organic growth 2022','Primary','https://www.sec.gov/Archives/edgar/data/1551182/000115752323000204/a53306075ex99.htm'),
 ('Eaton FY2023 results, Form 8-K','Eaton organic growth 2023','Primary','https://www.sec.gov/Archives/edgar/data/1551182/000115752324000149/a53890459ex99.htm'),
-('Eaton FY2024 results, Form 8-K','Eaton organic growth 2024','Primary','https://www.sec.gov/Archives/edgar/data/1551182/000155118225000003/etn12312024exhibit99.htm')
+('Eaton FY2024 results, Form 8-K','Eaton organic growth 2024','Primary','https://www.sec.gov/Archives/edgar/data/1551182/000155118225000003/etn12312024exhibit99.htm'),
+('Vertiv FY2024 results, Form 8-K','Vertiv organic growth 2024 (17.5%)','Primary','https://www.sec.gov/Archives/edgar/data/1674101/000162828025005006/exhibit991vrt02122025.htm'),
+('Vertiv FY2025 results, Form 8-K','Vertiv organic growth 2025 (26%)','Primary','https://www.sec.gov/Archives/edgar/data/1674101/000167410126000006/exhibit991vrt02112026.htm'),
+('Schneider release on completing the APC acquisition, 14 February 2007','Power and cooling business bought in 2007, before the study period','Primary','https://www.sec.gov/Archives/edgar/data/835910/000119312507031531/dex991.htm')
 ]
 for i,(a,b,t,u) in enumerate(so):
     r=5+i; put(S,r,1,f"S{i+1:02d}",font=B); put(S,r,2,a,wrap=True); put(S,r,3,b,wrap=True); put(S,r,4,t); c=put(S,r,5,u); c.hyperlink=u; c.font=Font(name=F,size=10,color="0563C1",underline="single")
-Z=sheet("2026 check","2026: a check not used to form the view","If a rising sustainable share drove growth, faster growth should come with a rising share.",["Measure","FY2025","2026","Period","Source"],[52,14,14,24,16])
+Z=sheet("2026 check","2026: a check not used to form the view","If ESG offers led growth, their share should rise when growth does.",["Measure","FY2025","2026","Period","Source"],[52,14,14,24,16])
 for i,(m,x1,x2,per,so_) in enumerate([("Schneider organic growth",.089,.140,"First half","S15, S40"),("Schneider Impact revenue share",.75,.75,"First half","S26, S39"),("Schneider organic growth",.089,.150,"Nine months","S15, S41"),("Schneider organic growth",.089,.169,"Third quarter","S15, S41"),("Legrand organic growth",.077,.19,"Third quarter","S34, S43"),("Legrand organic growth",.077,.127,"Nine months","S34, S42"),("Eaton organic growth",.08,.19,"Third quarter","S36, S44")]):
     r=5+i; put(Z,r,1,m); put(Z,r,2,x1,P); put(Z,r,3,x2,P); put(Z,r,4,per); put(Z,r,5,so_)
 for w in wb:
