@@ -4,7 +4,7 @@
 Himanshu Rai · Roll No. XW013-25 · IIM Ranchi EMBA 2025–27
 Working with AI project for *Competing in a Responsible World: Strategy, Innovation and AI* (Prof. Sagnika Datta)
 
-**[Open the live dashboard](https://codeopsdynamics.github.io/schneider-esg-vs-ai-boom/)** · [Read the report](report/WAI_Report_Schneider_Electric.pdf) · [Annexures](report/WAI_Annexures.pdf)
+**[Open the live dashboard](https://codeopsdynamics.github.io/schneider-esg-vs-ai-boom/)** · [Read the report](report/Himanshu_Rai_XW013-25_WAI_Report_Schneider_Electric.pdf) · [Annexures](report/Himanshu_Rai_XW013-25_WAI_Annexures.pdf)
 
 ![Dashboard](docs/dashboard.png)
 
@@ -21,7 +21,7 @@ ESG is built into what Schneider sells, but public evidence cannot show that it 
 | Folder | Contents |
 |---|---|
 | `index.html` | The interactive dashboard. It also works offline in any browser |
-| `report/` | 12-page report, annexures with the prompt logbook, [Gemini's answer](report/Gemini_response.pdf) and [Gemini's critique of the draft](report/Gemini_critique.pdf) |
+| `report/` | 12-page report, annexures with the prompt logbook, [Gemini's answer](report/Himanshu_Rai_XW013-25_Gemini_response.pdf) and [Gemini's critique of the draft](report/Himanshu_Rai_XW013-25_Gemini_critique.pdf) |
 | `data/` | Workbook with 62 linked sources and live formulas, plus the dashboard's data files |
 | `code/` | `analysis.py` runs every test and draws the figures; `build_dataset.py` builds the workbook |
 | `slides/` | 10-slide summary with a closing slide |
